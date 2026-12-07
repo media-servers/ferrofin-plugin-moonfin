@@ -1,0 +1,42 @@
+# ─────────────────────────────────────────────────────────────────────────
+# Moonbase (Moonfin) for Ferrofin — WASM plugin build config.
+#
+# Build:  ./build.sh   (or:  cargo build --release --target wasm32-wasip2)
+# Output: dist/ferrofin_plugin_moonfin.wasm  →  drop into {ferrofin_data_dir}/plugins/, restart
+# ─────────────────────────────────────────────────────────────────────────
+[package]
+name = "ferrofin-plugin-moonfin"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Moonbase backend for Ferrofin: multi-profile settings sync, Seerr proxy, TMDB/MDBList metadata, PIN lock, and server messages for Moonfin Mobile."
+publish = false
+
+[package.metadata.ferrofin]
+guid = "8f4e2a91-6c3d-4b7e-9a12-5d8f3e1b7c04"
+name = "Moonfin"
+description = "Moonbase backend for Ferrofin providing settings sync, Seerr proxy, TMDB/MDBList ratings & discovery, per-user PINs, and server broadcasts for Moonfin Mobile."
+owner = "Moonfin-Client"
+category = "General"
+# "*" allows admin-configured Seerr URLs as well as api.themoviedb.org and api.mdblist.com.
+# Private/LAN destinations (e.g., local Seerr or Ferrofin loopback) must be allowlisted by the admin
+# via FERROFIN_WASM_PRIVATE_HTTP_ALLOW.
+egress = ["*"]
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen = "0.63"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+

@@ -1,0 +1,11 @@
+{
+  "guid": "8f4e2a91-6c3d-4b7e-9a12-5d8f3e1b7c04",
+  "name": "Moonfin",
+  "description": "Moonbase backend for Ferrofin providing settings sync, Seerr proxy, TMDB/MDBList ratings & discovery, per-user PINs, and server broadcasts for Moonfin Mobile.",
+  "owner": "Moonfin-Client",
+  "category": "General",
+  "version": "0.1.0",
+  "targetAbi": "ferrofin:plugin@0.5.0",
+  "egress": ["*"]
+}
+
