@@ -64,7 +64,7 @@ while IFS=$'\t' read -r tag published; do
   # at the release's tag, not the working tree's (older releases must not be
   # relabelled with a newer world version). Falls back to the current WIT
   # only for a tag whose tree predates the vendored contract.
-  abi="$(git show "$tag:wit/ferrofin-plugin.wit" 2>/dev/null \
+  abi="$( (git show "$tag:wit/ferrofin-plugin.wit" 2>/dev/null || true) \
     | sed -n 's/^package \(ferrofin:plugin@[0-9.]*\);$/\1/p')"
   [ -n "$abi" ] || abi="$TARGET_ABI"
   versions="$(jq -c \
