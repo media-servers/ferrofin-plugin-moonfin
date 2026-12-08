@@ -27,6 +27,25 @@ pub struct PluginConfig {
     pub seerr_display_name: String,
     #[serde(alias = "SeerrApiKey")]
     pub seerr_api_key: String,
+
+    /// Request backend provider: `"seerr"` (default) or `"holyarrs"`.
+    #[serde(alias = "RequestProvider")]
+    pub request_provider: String,
+    #[serde(alias = "HolyArrsUrl")]
+    pub holyarrs_url: String,
+    #[serde(alias = "HolyArrsRadarrKey")]
+    pub holyarrs_radarr_key: String,
+    #[serde(alias = "HolyArrsSonarrKey")]
+    pub holyarrs_sonarr_key: String,
+    #[serde(alias = "DefaultRadarrProfileId")]
+    pub default_radarr_profile_id: Option<i64>,
+    #[serde(alias = "DefaultRadarrRootFolder")]
+    pub default_radarr_root_folder: String,
+    #[serde(alias = "DefaultSonarrProfileId")]
+    pub default_sonarr_profile_id: Option<i64>,
+    #[serde(alias = "DefaultSonarrRootFolder")]
+    pub default_sonarr_root_folder: String,
+
     #[serde(alias = "MdblistApiKey")]
     pub mdblist_api_key: String,
     #[serde(alias = "TmdbApiKey")]
@@ -58,6 +77,14 @@ impl Default for PluginConfig {
             seerr_url: String::new(),
             seerr_display_name: "Seerr".to_owned(),
             seerr_api_key: String::new(),
+            request_provider: "seerr".to_owned(),
+            holyarrs_url: String::new(),
+            holyarrs_radarr_key: String::new(),
+            holyarrs_sonarr_key: String::new(),
+            default_radarr_profile_id: None,
+            default_radarr_root_folder: String::new(),
+            default_sonarr_profile_id: None,
+            default_sonarr_root_folder: String::new(),
             mdblist_api_key: String::new(),
             tmdb_api_key: String::new(),
             ferrofin_local_url: String::new(),
@@ -76,12 +103,47 @@ impl PluginConfig {
         serde_json::from_str(raw).unwrap_or_default()
     }
 
+    pub fn is_holyarrs(&self) -> bool {
+        self.request_provider
+            .trim()
+            .eq_ignore_ascii_case("holyarrs")
+    }
+
     pub fn normalized_seerr_url(&self) -> Option<String> {
         normalize_http_url(&self.seerr_url)
     }
 
+    pub fn normalized_holyarrs_url(&self) -> Option<String> {
+        normalize_http_url(&self.holyarrs_url)
+    }
+
     pub fn seerr_active(&self) -> bool {
-        self.enable_seerr && self.normalized_seerr_url().is_some()
+        if !self.enable_seerr {
+            return false;
+        }
+        if self.is_holyarrs() {
+            self.normalized_holyarrs_url().is_some()
+        } else {
+            self.normalized_seerr_url().is_some()
+        }
+    }
+
+    /// Returns the `seerrUrl` advertised to Moonfin clients.
+    /// When `request_provider == "holyarrs"`, points to this plugin's
+    /// Ferrofin-mounted route prefix so `/api/v1/*` requests flow through
+    /// the WASM translation layer.
+    pub fn effective_seerr_url(&self) -> Option<String> {
+        if !self.seerr_active() {
+            return None;
+        }
+        if self.is_holyarrs() {
+            Some(format!(
+                "/Plugins/{}/web/Moonfin/Seerr",
+                env!("FERROFIN_PLUGIN_GUID")
+            ))
+        } else {
+            self.normalized_seerr_url()
+        }
     }
 
     pub fn mdblist_active(&self) -> bool {
@@ -390,4 +452,3 @@ fn hex_val(b: u8) -> Option<u8> {
         _ => None,
     }
 }
-

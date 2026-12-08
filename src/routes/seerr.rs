@@ -9,7 +9,7 @@ pub fn handle_seerr_config(cfg: &PluginConfig) -> Response {
         200,
         &json!({
             "enabled": enabled,
-            "url": if enabled { cfg.normalized_seerr_url() } else { None },
+            "url": cfg.effective_seerr_url(),
             "displayName": if cfg.seerr_display_name.trim().is_empty() {
                 "Seerr"
             } else {
@@ -21,19 +21,26 @@ pub fn handle_seerr_config(cfg: &PluginConfig) -> Response {
 
 pub fn handle_seerr_status(cfg: &PluginConfig) -> Response {
     let enabled = cfg.seerr_active();
-    let has_key = !cfg.seerr_api_key.trim().is_empty();
+    let has_key = if cfg.is_holyarrs() {
+        !cfg.holyarrs_radarr_key.trim().is_empty() || !cfg.holyarrs_sonarr_key.trim().is_empty()
+    } else {
+        !cfg.seerr_api_key.trim().is_empty()
+    };
     Response::json(
         200,
         &json!({
             "enabled": enabled,
             "authenticated": enabled && has_key,
-            "url": if enabled { cfg.normalized_seerr_url() } else { None },
+            "url": cfg.effective_seerr_url(),
             "permissions": 0,
         }),
     )
 }
 
 pub fn handle_seerr_validate<H: HttpBackend>(cfg: &PluginConfig, http: &H) -> Response {
+    if cfg.is_holyarrs() {
+        return crate::routes::holyarrs::handle_holyarrs_validate(cfg, http);
+    }
     let Some(base_url) = cfg.normalized_seerr_url() else {
         return Response::json(200, &json!({ "valid": false }));
     };
@@ -64,16 +71,18 @@ pub fn handle_seerr_proxy<H: HttpBackend>(
     if !cfg.seerr_active() {
         return Response::error(503, "Seerr integration is not enabled");
     }
+    if !is_valid_seerr_path(subpath) {
+        return Response::error(400, "Invalid Seerr API path");
+    }
+    if cfg.is_holyarrs() {
+        return crate::routes::holyarrs::handle_holyarrs_seerr(req, subpath, caller, cfg, http);
+    }
     let Some(base_url) = cfg.normalized_seerr_url() else {
         return Response::error(503, "Seerr URL is not configured");
     };
     let api_key = cfg.seerr_api_key.trim();
     if api_key.is_empty() {
         return Response::error(503, "Seerr API key is not configured");
-    }
-
-    if !is_valid_seerr_path(subpath) {
-        return Response::error(400, "Invalid Seerr API path");
     }
 
     let method = req.method.to_ascii_uppercase();
@@ -152,4 +161,3 @@ pub fn is_valid_seerr_path(path: &str) -> bool {
     }
     true
 }
-

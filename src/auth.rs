@@ -103,7 +103,12 @@ pub fn resolve_caller<S: KvBackend, H: HttpBackend>(
     http: &H,
 ) -> Result<CallerIdentity, Response> {
     if req.is_authenticated {
-        if let Some(uid) = req.user_id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(uid) = req
+            .user_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
             return Ok(CallerIdentity {
                 user_id: uid.to_owned(),
                 is_admin: req.is_admin,
@@ -157,4 +162,3 @@ pub fn resolve_caller<S: KvBackend, H: HttpBackend>(
 
     Ok(CallerIdentity { user_id, is_admin })
 }
-

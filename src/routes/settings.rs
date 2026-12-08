@@ -638,4 +638,3 @@ fn extract_i64(val: Option<&Value>) -> Option<i64> {
         _ => None,
     }
 }
-

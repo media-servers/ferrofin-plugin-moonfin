@@ -196,15 +196,15 @@ fn route_dynamic<S: KvBackend, H: HttpBackend>(
         return Response::error(405, "Method not allowed");
     }
 
-    // Seerr proxy: /Moonfin/Seerr/Api/{*path} or /Moonfin/Seerr/{*path}
+    // Seerr proxy: /Moonfin/Seerr/Api/{*path}, /Moonfin/Seerr/{*path}, or direct /api/v1/{*path}
     if let Some(subpath) = strip_prefix_ci(norm, "/seerr/api/") {
         return routes::seerr::handle_seerr_proxy(req, subpath, caller, cfg, http);
     }
+    if let Some(subpath) = strip_prefix_ci(norm, "/api/v1/") {
+        return routes::seerr::handle_seerr_proxy(req, subpath, caller, cfg, http);
+    }
     if let Some(subpath) = strip_prefix_ci(norm, "/seerr/") {
-        if !matches!(
-            lower,
-            "/seerr/config" | "/seerr/status" | "/seerr/validate"
-        ) {
+        if !matches!(lower, "/seerr/config" | "/seerr/status" | "/seerr/validate") {
             return routes::seerr::handle_seerr_proxy(req, subpath, caller, cfg, http);
         }
     }
@@ -268,10 +268,8 @@ mod wasm_plugin {
         }
 
         fn config_pages() -> Vec<ConfigPage> {
-            let html = render_config_page(
-                env!("FERROFIN_PLUGIN_GUID"),
-                env!("FERROFIN_PLUGIN_NAME"),
-            );
+            let html =
+                render_config_page(env!("FERROFIN_PLUGIN_GUID"), env!("FERROFIN_PLUGIN_NAME"));
             vec![ConfigPage {
                 name: "moonfin-config".to_owned(),
                 content: html.into_bytes(),

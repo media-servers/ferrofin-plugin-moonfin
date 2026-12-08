@@ -374,12 +374,7 @@ fn build_title_details(raw: &Value) -> Value {
     {
         out.insert("overview".to_owned(), json!(overview.trim()));
     }
-    if raw
-        .get("vote_count")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0)
-        > 0.0
-    {
+    if raw.get("vote_count").and_then(Value::as_f64).unwrap_or(0.0) > 0.0 {
         if let Some(avg) = raw.get("vote_average").and_then(Value::as_f64) {
             out.insert("rating".to_owned(), json!((avg * 10.0).round() / 10.0));
         }
@@ -513,7 +508,11 @@ fn tmdb_find_by_imdb<S: KvBackend, H: HttpBackend>(
     };
     for (field, kind) in [("movie_results", "movie"), ("tv_results", "tv")] {
         if let Some(hits) = data.get(field).and_then(Value::as_array) {
-            if let Some(id) = hits.first().and_then(|h| h.get("id")).and_then(Value::as_i64) {
+            if let Some(id) = hits
+                .first()
+                .and_then(|h| h.get("id"))
+                .and_then(Value::as_i64)
+            {
                 let res = (kind.to_owned(), id.to_string());
                 let _ = store.set_cached(&cache_key, &res, TTL_7D);
                 return Some(res);
@@ -576,7 +575,10 @@ pub fn handle_tmdb_companies<S: KvBackend, H: HttpBackend>(
                             .filter(|s| !s.is_empty())
                         {
                             obj.insert("hasLogo".to_owned(), json!(true));
-                            obj.insert("logoUrl".to_owned(), json!(format!("{TMDB_IMAGE_BASE}w500{logo}")));
+                            obj.insert(
+                                "logoUrl".to_owned(),
+                                json!(format!("{TMDB_IMAGE_BASE}w500{logo}")),
+                            );
                         } else {
                             obj.insert("hasLogo".to_owned(), json!(false));
                         }
@@ -1177,7 +1179,8 @@ pub fn handle_custom_rows<S: KvBackend, H: HttpBackend>(
                                             json!(format!("{TMDB_IMAGE_BASE}w1280{b}")),
                                         );
                                     }
-                                    if let Some(r) = it.get("vote_average").and_then(Value::as_f64) {
+                                    if let Some(r) = it.get("vote_average").and_then(Value::as_f64)
+                                    {
                                         obj.insert("rating".to_owned(), json!(r));
                                     }
                                     Some(Value::Object(obj))
@@ -1196,4 +1199,3 @@ pub fn handle_custom_rows<S: KvBackend, H: HttpBackend>(
         _ => Response::json(200, &json!({ "items": [] })),
     }
 }
-

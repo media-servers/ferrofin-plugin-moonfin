@@ -15,11 +15,7 @@ pub fn handle_ping(req: &Request, cfg: &PluginConfig) -> Response {
         settings_sync_enabled: cfg.enable_settings_sync,
         server_name: "Ferrofin".to_owned(),
         seerr_enabled: cfg.seerr_active(),
-        seerr_url: if cfg.seerr_active() {
-            cfg.normalized_seerr_url()
-        } else {
-            None
-        },
+        seerr_url: cfg.effective_seerr_url(),
         mdblist_available: cfg.mdblist_active(),
         tmdb_available: cfg.tmdb_active(),
         tmdb_thumbs_supported: cfg.tmdb_active(),
@@ -53,4 +49,3 @@ pub fn handle_whoami(caller: &CallerIdentity) -> Response {
         }),
     )
 }
-

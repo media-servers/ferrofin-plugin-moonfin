@@ -78,4 +78,3 @@ pub fn get_json<H: HttpBackend, T: DeserializeOwned>(
         .map_err(|e| format!("invalid JSON from upstream: {e}"))?;
     Ok((reply.status, Some(parsed)))
 }
-

@@ -300,4 +300,3 @@ fn too_many_attempts(wait_secs: u64) -> Response {
         .push(("retry-after".to_owned(), wait_secs.to_string()));
     resp
 }
-

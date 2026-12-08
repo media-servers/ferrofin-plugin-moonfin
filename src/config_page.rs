@@ -38,17 +38,53 @@ pub fn render_config_page(plugin_id: &str, plugin_name: &str) -> String {
 
         <div class="verticalSection">
           <h3>External Service Credentials (Server-Side Only)</h3>
+          <div class="selectContainer">
+            <label class="selectLabel" for="requestProvider">Request Provider</label>
+            <select is="emby-select" id="requestProvider">
+              <option value="seerr">Seerr / Jellyseerr / Overseerr</option>
+              <option value="holyarrs">HolyArrs (Radarr + Sonarr Bridge)</option>
+            </select>
+            <div class="fieldDescription">Choose between a Seerr instance or HolyArrs (translated to Seerr API v1 by this plugin).</div>
+          </div>
           <div class="inputContainer">
             <label class="inputLabel" for="seerrUrl">Seerr URL</label>
             <input is="emby-input" id="seerrUrl" type="text" placeholder="https://seerr.example.com" />
           </div>
           <div class="inputContainer">
-            <label class="inputLabel" for="seerrDisplayName">Seerr Display Name</label>
+            <label class="inputLabel" for="seerrDisplayName">Request Provider Display Name</label>
             <input is="emby-input" id="seerrDisplayName" type="text" placeholder="Seerr" />
           </div>
           <div class="inputContainer">
             <label class="inputLabel" for="seerrApiKey">Seerr API Key</label>
             <input is="emby-input" id="seerrApiKey" type="password" />
+          </div>
+          <div class="inputContainer">
+            <label class="inputLabel" for="holyarrsUrl">HolyArrs URL</label>
+            <input is="emby-input" id="holyarrsUrl" type="text" placeholder="http://localhost:6262" />
+          </div>
+          <div class="inputContainer">
+            <label class="inputLabel" for="holyarrsRadarrKey">HolyArrs Radarr API Key (Movies)</label>
+            <input is="emby-input" id="holyarrsRadarrKey" type="password" />
+          </div>
+          <div class="inputContainer">
+            <label class="inputLabel" for="holyarrsSonarrKey">HolyArrs Sonarr API Key (Shows)</label>
+            <input is="emby-input" id="holyarrsSonarrKey" type="password" />
+          </div>
+          <div class="inputContainer">
+            <label class="inputLabel" for="defaultRadarrProfileId">Default Radarr Quality Profile ID (Optional)</label>
+            <input is="emby-input" id="defaultRadarrProfileId" type="number" placeholder="Auto-select first" />
+          </div>
+          <div class="inputContainer">
+            <label class="inputLabel" for="defaultRadarrRootFolder">Default Radarr Root Folder (Optional)</label>
+            <input is="emby-input" id="defaultRadarrRootFolder" type="text" placeholder="Auto-select first" />
+          </div>
+          <div class="inputContainer">
+            <label class="inputLabel" for="defaultSonarrProfileId">Default Sonarr Quality Profile ID (Optional)</label>
+            <input is="emby-input" id="defaultSonarrProfileId" type="number" placeholder="Auto-select first" />
+          </div>
+          <div class="inputContainer">
+            <label class="inputLabel" for="defaultSonarrRootFolder">Default Sonarr Root Folder (Optional)</label>
+            <input is="emby-input" id="defaultSonarrRootFolder" type="text" placeholder="Auto-select first" />
           </div>
           <div class="inputContainer">
             <label class="inputLabel" for="mdblistApiKey">MDBList API Key</label>
@@ -106,9 +142,17 @@ pub fn render_config_page(plugin_id: &str, plugin_name: &str) -> String {
         val('enableTmdb').checked = cfg.enableTmdb !== false;
         val('enablePinProtection').checked = cfg.enablePinProtection !== false;
         val('enableServerMessages').checked = cfg.enableServerMessages !== false;
+        val('requestProvider').value = cfg.requestProvider || 'seerr';
         val('seerrUrl').value = cfg.seerrUrl || '';
         val('seerrDisplayName').value = cfg.seerrDisplayName || 'Seerr';
         val('seerrApiKey').value = cfg.seerrApiKey || '';
+        val('holyarrsUrl').value = cfg.holyarrsUrl || '';
+        val('holyarrsRadarrKey').value = cfg.holyarrsRadarrKey || '';
+        val('holyarrsSonarrKey').value = cfg.holyarrsSonarrKey || '';
+        val('defaultRadarrProfileId').value = cfg.defaultRadarrProfileId != null ? String(cfg.defaultRadarrProfileId) : '';
+        val('defaultRadarrRootFolder').value = cfg.defaultRadarrRootFolder || '';
+        val('defaultSonarrProfileId').value = cfg.defaultSonarrProfileId != null ? String(cfg.defaultSonarrProfileId) : '';
+        val('defaultSonarrRootFolder').value = cfg.defaultSonarrRootFolder || '';
         val('mdblistApiKey').value = cfg.mdblistApiKey || '';
         val('tmdbApiKey').value = cfg.tmdbApiKey || '';
         val('ferrofinLocalUrl').value = cfg.ferrofinLocalUrl || '';
@@ -139,9 +183,19 @@ pub fn render_config_page(plugin_id: &str, plugin_name: &str) -> String {
         cfg.enableTmdb = val('enableTmdb').checked;
         cfg.enablePinProtection = val('enablePinProtection').checked;
         cfg.enableServerMessages = val('enableServerMessages').checked;
+        cfg.requestProvider = val('requestProvider').value || 'seerr';
         cfg.seerrUrl = val('seerrUrl').value.trim();
         cfg.seerrDisplayName = val('seerrDisplayName').value.trim() || 'Seerr';
         cfg.seerrApiKey = val('seerrApiKey').value.trim();
+        cfg.holyarrsUrl = val('holyarrsUrl').value.trim();
+        cfg.holyarrsRadarrKey = val('holyarrsRadarrKey').value.trim();
+        cfg.holyarrsSonarrKey = val('holyarrsSonarrKey').value.trim();
+        var rProf = val('defaultRadarrProfileId').value.trim();
+        cfg.defaultRadarrProfileId = rProf ? parseInt(rProf, 10) : null;
+        cfg.defaultRadarrRootFolder = val('defaultRadarrRootFolder').value.trim();
+        var sProf = val('defaultSonarrProfileId').value.trim();
+        cfg.defaultSonarrProfileId = sProf ? parseInt(sProf, 10) : null;
+        cfg.defaultSonarrRootFolder = val('defaultSonarrRootFolder').value.trim();
         cfg.mdblistApiKey = val('mdblistApiKey').value.trim();
         cfg.tmdbApiKey = val('tmdbApiKey').value.trim();
         cfg.ferrofinLocalUrl = val('ferrofinLocalUrl').value.trim();
@@ -167,4 +221,3 @@ pub fn render_config_page(plugin_id: &str, plugin_name: &str) -> String {
 "#
     )
 }
-

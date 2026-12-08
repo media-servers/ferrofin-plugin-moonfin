@@ -190,4 +190,3 @@ fn sanitize_audience(raw: &str) -> String {
 fn truncate_chars(s: &str, max: usize) -> String {
     s.chars().take(max).collect()
 }
-
