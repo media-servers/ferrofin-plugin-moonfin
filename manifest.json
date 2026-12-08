@@ -8,6 +8,16 @@
     "guid": "8f4e2a91-6c3d-4b7e-9a12-5d8f3e1b7c04",
     "versions": [
       {
+        "version": "0.1.1",
+        "targetAbi": "ferrofin:plugin@0.5.0",
+        "sourceUrl": "https://github.com/media-servers/ferrofin-plugin-moonfin/releases/download/v0.1.1/ferrofin_plugin_moonfin.wasm",
+        "checksum": "dc612ee7296311b6378f508f973974cd",
+        "sha256": "cec4fee0feaff1fe62ded24207a5ed364a2db8878f0cc69ecd29aa3ad715d0fd",
+        "timestamp": "2026-12-08T13:17:56Z",
+        "repositoryName": "media-servers/ferrofin-plugin-moonfin",
+        "repositoryUrl": "https://github.com/media-servers/ferrofin-plugin-moonfin"
+      },
+      {
         "version": "0.1.0",
         "targetAbi": "ferrofin:plugin@0.5.0",
         "sourceUrl": "https://github.com/media-servers/ferrofin-plugin-moonfin/releases/download/v0.1.0/ferrofin_plugin_moonfin.wasm",
